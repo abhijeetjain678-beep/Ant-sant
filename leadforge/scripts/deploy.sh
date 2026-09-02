@@ -63,7 +63,8 @@ cd "$APP_DIR"
 # Copy this repo to the server (assumes it's already on the server)
 if [ ! -f "$APP_DIR/package.json" ]; then
   echo "ERROR: $APP_DIR/package.json not found."
-  echo "Clone the repo first:  git clone <your-repo> $APP_DIR"
+  echo "Clone the repo first:  git clone https://github.com/abhijeetjain678-beep/Ant-sant.git $APP_DIR"
+  echo "Then cd $APP_DIR/leadforge"
   exit 1
 fi
 

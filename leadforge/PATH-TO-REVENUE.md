@@ -30,8 +30,8 @@ At your registrar, set:
 SSH into your VPS, then:
 
 ```bash
-git clone https://github.com/your-username/leadforge /opt/leadforge
-cd /opt/leadforge
+git clone https://github.com/abhijeetjain678-beep/Ant-sant.git /opt/leadforge
+cd /opt/leadforge/leadforge
 LEADFORGE_DOMAIN=yourdomain.com \
 LETSENCRYPT_EMAIL=you@youremail.com \
 ADMIN_EMAIL=admin@yourdomain.com \
