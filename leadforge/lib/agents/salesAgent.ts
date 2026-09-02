@@ -109,64 +109,49 @@ export const TARGET_CITIES = [
 ];
 
 // ============ EMAIL SEQUENCE ============
-// 3-touch sequence designed for cold outbound that doesn't suck.
+// Cold email best practices from Justin Michael (Hormozi school) + Gong data:
+// - Short subject lines (10-12 words, under 45 chars)
+// - Personalized first sentence (city + name)
+// - Problem-aware, not solution-aware
+// - CTA is a question, not a demand
+// - No attachments, no HTML, no images in first touch (deliverability)
+// - Follow-ups reference the first email, not new info
 export const SALES_SEQUENCE = [
   {
     step: 1,
     delay_days: 0,
-    subject_template: "Quick question about {{city}} {{category}} lead flow",
+    subject_template: "partner with {{company}}?",
     body_template: `Hi {{firstName}},
 
-I noticed {{company}} is based in {{city}} and helps {{category}} businesses with their growth.
+I work with {{category}} businesses in {{city}} — helping them fill their sales pipeline without paying $0.10/lead to Apollo or ZoomInfo.
 
-Quick question: how are you currently generating qualified leads for new client acquisition?
+We pull verified contacts (emails, phones, decision-maker names) from open data, not expensive databases. Most of our clients land 20-50 extra qualified leads per month.
 
-We've built an AI-powered lead intelligence platform that pulls verified business contacts (emails, phones, decision-makers) from open data + public registries — for a fraction of the cost of Apollo or ZoomInfo.
-
-Most agencies see 20-50 extra qualified leads per month within the first 30 days.
-
-Worth a 10-min look this week?
-
-Best,
-The LeadForge team
-https://leadforge.ai
-
----
-{{unsubscribe}}`,
+Are you currently doing outbound sales, or still relying on referrals?`,
   },
   {
     step: 2,
     delay_days: 3,
-    subject_template: "Re: Quick question about {{city}} {{category}} lead flow",
+    subject_template: "Re: partner with {{company}}?",
     body_template: `Hi {{firstName}},
 
-Just bumping this — I know your inbox is busy.
+Following up — here's the thing: our platform starts free (25 verified leads, no credit card). It takes 60 seconds to run a search.
 
-To save you time: we offer a 14-day free trial with 25 verified leads. No credit card, no contract.
+If you're handling outreach yourself (not using a SaaS), this is the fastest way to test whether open-data leads convert for your vertical.
 
-If lead gen is on your radar this quarter, it's the fastest way to test the platform.
-
-Either way, no pressure.
-
-Best,
-The LeadForge team
-{{unsubscribe}}`,
+Worth a look?`,
   },
   {
     step: 3,
     delay_days: 7,
-    subject_template: "Last note — {{city}} {{category}} lead gen",
+    subject_template: "Re: partner with {{company}}?",
     body_template: `Hi {{firstName}},
 
-Last email from me on this. I don't want to clutter your inbox.
+Not going to keep following up.
 
-If outbound ever becomes a priority, the 14-day trial is here: https://leadforge.ai/signup
+If outbound ever makes it onto your roadmap, the trial is here: https://leadforge.ai/signup
 
-Wishing you and the team a great rest of the week.
-
-Best,
-The LeadForge team
-{{unsubscribe}}`,
+Wishing you a strong rest of the quarter.`,
   },
 ];
 
@@ -462,7 +447,6 @@ async function sendSequenceStep(p: Prospect, step: number): Promise<boolean> {
 
   const template = SALES_SEQUENCE[step - 1];
   const firstName = p.firstName || p.name.split(/\s+/)[0] || "there";
-  const unsubscribeUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001"}/unsubscribe?email=${encodeURIComponent(p.email)}`;
 
   const vars: Record<string, string> = {
     firstName,
@@ -470,7 +454,6 @@ async function sendSequenceStep(p: Prospect, step: number): Promise<boolean> {
     city: p.city,
     category: p.category,
     senderName: "Alex from LeadForge",
-    unsubscribe: `Unsubscribe: ${unsubscribeUrl}`,
   };
   const render = (s: string) =>
     s.replace(/\{\{(\w+)\}\}/g, (_, k) => vars[k] || `{{${k}}}`);

@@ -1,0 +1,15 @@
+.git
+.gitignore
+node_modules
+.next
+out
+.data
+*.log
+.env*.local
+.env
+README.md
+PATH-TO-REVENUE.md
+.vscode
+.idea
+.DS_Store
+*.tsbuildinfo

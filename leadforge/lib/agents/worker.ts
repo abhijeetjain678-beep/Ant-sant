@@ -25,6 +25,7 @@ import { sweepCryptoInvoices, startCryptoSweeper, stopCryptoSweeper } from "../p
 import { startSalesAgent, stopSalesAgent, getAgentStats } from "./salesAgent";
 import { downloadBlocklists } from "../engines/validator";
 import { track } from "../analytics";
+import { log, instrument } from "../logger";
 import {
   findUserByApiKey,
   getUserLeads,
@@ -455,12 +456,16 @@ export function startWorker() {
   (async () => {
     try {
       const { swept, errors } = await sweepCryptoInvoices();
-      console.log(`[agent] crypto sweep on boot: ${swept} settled, ${errors} errors`);
-    } catch {}
+      log.info("crypto sweep on boot", { swept, errors });
+    } catch (err) {
+      log.error("crypto sweep on boot failed", { error: (err as Error).message });
+    }
     try {
       const lists = await downloadBlocklists();
-      console.log(`[agent] blocklists refreshed: ${lists.disposable} disposable, ${lists.freemail} freemail`);
-    } catch {}
+      log.info("blocklists refreshed", { disposable: lists.disposable, freemail: lists.freemail });
+    } catch (err) {
+      log.error("blocklist refresh failed", { error: (err as Error).message });
+    }
   })();
 
   // Start crypto invoice sweeper
@@ -479,15 +484,18 @@ export function startWorker() {
       );
       // Process up to 3 jobs in parallel
       const batch = due.slice(0, 3);
+      if (batch.length > 0) {
+        log.info("worker tick", { jobs: batch.length, pending: state.jobs.filter((j) => j.status === "pending").length });
+      }
       await Promise.all(
         batch.map((j) =>
           processJob(j).catch((err) => {
-            console.error(`[agent] job ${j.id} failed:`, err.message);
+            log.error("job failed", { jobId: j.id, type: j.type, error: (err as Error).message });
           })
         )
       );
     } catch (err) {
-      console.error("[agent] tick error", err);
+      log.error("worker tick error", { error: (err as Error).message });
     }
   };
   workerInterval = setInterval(tick, 5000);

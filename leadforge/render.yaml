@@ -2,11 +2,7 @@
 #
 # One-click deploy: https://render.com/deploy?repo=https://github.com/abhijeetjain678-beep/Ant-sant
 #
-# Or: https://render.com/blueprint → paste this repo URL → Deploy
-#
 # Provisions: Next.js web service + background worker + Postgres.
-# All secrets are auto-generated; set your email after deploy.
-#
 # After deploy:
 #   1. Set ADMIN_EMAIL, WALLET_PRIVATE_KEY, NEXT_PUBLIC_APP_URL in Render dashboard
 #   2. Set SMTP credentials (Mailgun/Resend/Postal)
@@ -17,30 +13,27 @@ databases:
   - name: leadforge-db
     databaseName: leadforge
     user: leadforge
-    plan: starter          # $7/mo, 1GB — fine for first 10K leads
-    ipAllowList: []        # only allow internal Render services
+    plan: starter
+    ipAllowList: []
     postgresMajorVersion: 16
 
 services:
-  # ============ Public web app (Next.js) ============
   - type: web
     name: leadforge-web
-    runtime: node
-    plan: starter          # $7/mo, 512MB RAM
-    region: oregon         # change to your region
+    runtime: docker
+    plan: starter
+    region: oregon
     branch: main
-    buildCommand: |
-      npm ci --omit=dev && \
-      npx playwright install --with-deps chromium && \
-      npm run build
-    startCommand: npm run start
+    rootDir: leadforge
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      - key: SERVICE_ROLE
+        value: web
       - key: NODE_ENV
         value: production
       - key: NEXT_PUBLIC_APP_URL
-        sync: false         # you set this after first deploy to your render URL
+        sync: false
       - key: AUTH_SECRET
         generateValue: true
       - key: ADMIN_EMAIL
@@ -50,7 +43,7 @@ services:
           name: leadforge-db
           property: connectionString
       - key: WALLET_PRIVATE_KEY
-        sync: false         # generate with: node -e "console.log(require('ethers').Wallet.createRandom().privateKey)"
+        sync: false
       - key: POLYGON_RPC
         value: https://polygon-rpc.com
       - key: OUTREACH_FROM_EMAIL
@@ -58,15 +51,13 @@ services:
       - key: OUTREACH_FROM_NAME
         value: Alex from LeadForge
       - key: SMTP_HOST
-        sync: false         # point to your Postal / Stalwart / Mailgun SMTP
+        sync: false
       - key: SMTP_PORT
         value: "587"
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASS
         sync: false
-      - key: SMTP_TLS_REJECT
-        value: "true"
       - key: IMAP_HOST
         sync: false
       - key: IMAP_PORT
@@ -79,19 +70,19 @@ services:
         sync: false
       - key: STRIPE_WEBHOOK_SECRET
         sync: false
+      - key: LOG_TO_STDOUT
+        value: "true"
 
-  # ============ Background worker (autonomous agent + crypto sweeper) ============
   - type: worker
     name: leadforge-worker
-    runtime: node
-    plan: starter          # $7/mo
+    runtime: docker
+    plan: starter
     region: oregon
     branch: main
-    buildCommand: |
-      npm ci --omit=dev && \
-      npx playwright install --with-deps chromium
-    startCommand: npm run worker
+    rootDir: leadforge
     envVars:
+      - key: SERVICE_ROLE
+        value: worker
       - key: NODE_ENV
         value: production
       - key: AUTH_SECRET
@@ -158,3 +149,5 @@ services:
           type: web
           name: leadforge-web
           envVarKey: IMAP_PASS
+      - key: LOG_TO_STDOUT
+        value: "true"
