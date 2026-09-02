@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-ink-950 text-ink-100 antialiased;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(99, 102, 241, 0.08), transparent 40%),
+      radial-gradient(circle at 80% 100%, rgba(139, 92, 246, 0.06), transparent 40%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-brand-500/40 text-white;
+  }
+}
+
+@layer components {
+  .container-prose {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-brand-600 hover:bg-brand-500 text-white shadow-glow hover:shadow-lg;
+  }
+  .btn-secondary {
+    @apply btn bg-ink-800 hover:bg-ink-700 text-ink-100 border border-ink-700;
+  }
+  .btn-ghost {
+    @apply btn text-ink-300 hover:text-white hover:bg-ink-800;
+  }
+  .card {
+    @apply rounded-2xl border border-ink-800 bg-ink-900/60 backdrop-blur-sm;
+  }
+  .card-hover {
+    @apply card transition-all hover:border-brand-700/50 hover:shadow-glow;
+  }
+  .input {
+    @apply w-full rounded-lg border border-ink-700 bg-ink-900/80 px-3 py-2.5 text-sm text-ink-100 placeholder:text-ink-500 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition;
+  }
+  .label {
+    @apply text-xs font-semibold uppercase tracking-wider text-ink-400 mb-1.5 block;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .badge-gold {
+    @apply badge bg-yellow-500/10 text-yellow-300 border border-yellow-500/30;
+  }
+  .badge-silver {
+    @apply badge bg-slate-400/10 text-slate-200 border border-slate-400/30;
+  }
+  .badge-bronze {
+    @apply badge bg-orange-500/10 text-orange-300 border border-orange-500/30;
+  }
+  .badge-unverified {
+    @apply badge bg-ink-700/50 text-ink-300 border border-ink-600;
+  }
+  .grad-text {
+    @apply bg-gradient-to-br from-white via-ink-100 to-brand-300 bg-clip-text text-transparent;
+  }
+  .grad-text-brand {
+    @apply bg-gradient-to-br from-brand-300 via-brand-400 to-purple-400 bg-clip-text text-transparent;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+/* Subtle marquee animation for trust bar */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 30s linear infinite;
+}
